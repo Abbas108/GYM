@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PowerZone GYM — نظام إدارة النادي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#112236;--navy3:#162d45;--navy4:#1e3a56;--navy5:#264d72;
+  --accent:#1a9cd8;--accent2:#0f7ab3;--accent-glow:#1a9cd830;
+  --gold:#d4a017;--gold2:#f0b429;
+  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--purple:#a855f7;
+  --text-primary:#e8eef5;--text-secondary:#8fa8c0;--text-muted:#5a7a96;
+  --border:#1e3a56;--border2:#264d72;
+  --sidebar-w:240px;--header-h:58px;
+  --font-ui:'IBM Plex Sans Arabic',sans-serif;--font-brand:'Rajdhani',sans-serif;
+}
+body{font-family:var(--font-ui);background:var(--navy);color:var(--text-primary);display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* HEADER */
+#header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--navy2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;z-index:100;gap:16px}
+.brand{font-family:var(--font-brand);font-size:22px;font-weight:700;color:var(--accent);letter-spacing:1px;white-space:nowrap}
+.brand span{color:var(--gold2)}
+.header-search{flex:1;max-width:380px;position:relative}
+.header-search input{width:100%;background:var(--navy3);border:1px solid var(--border);border-radius:6px;padding:7px 36px 7px 12px;font-size:13px;font-family:var(--font-ui);color:var(--text-primary);outline:none;transition:border .2s}
+.header-search input:focus{border-color:var(--accent)}
+.header-search i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:16px}
+.header-right{display:flex;align-items:center;gap:10px;margin-right:auto}
+.hbtn{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-secondary);padding:6px 10px;cursor:pointer;font-size:15px;position:relative;transition:all .15s}
+.hbtn:hover{background:var(--navy3);color:var(--text-primary)}
+.hbadge{position:absolute;top:-4px;left:-4px;background:var(--danger);color:#fff;font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--border2)}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--sidebar-w);background:var(--navy2);border-left:1px solid var(--border);overflow-y:auto;z-index:90;padding:12px 0;transition:transform .3s}
+.nav-group{margin-bottom:4px}
+.nav-label{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:.8px;padding:10px 18px 4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13.5px;color:var(--text-secondary);cursor:pointer;transition:all .15s;border-right:3px solid transparent;white-space:nowrap}
+.nav-item i{font-size:18px;min-width:20px}
+.nav-item:hover{background:var(--navy3);color:var(--text-primary)}
+.nav-item.active{background:linear-gradient(270deg,var(--accent-glow),transparent);color:var(--accent);border-right-color:var(--accent)}
+.nav-badge{margin-right:auto;background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600}
+.nav-badge.warn{background:var(--warning)}
+
+/* MAIN */
+#main{margin-right:var(--sidebar-w);margin-top:var(--header-h);padding:24px;min-height:calc(100vh - var(--header-h));flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.page-title{font-family:var(--font-brand);font-size:24px;font-weight:600;letter-spacing:.5px}
+.page-title span{color:var(--text-muted);font-size:14px;font-weight:400;font-family:var(--font-ui);margin-right:8px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;font-family:var(--font-ui);cursor:pointer;border:none;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text-secondary)}
+.btn-outline:hover{background:var(--navy3);color:var(--text-primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-gold{background:var(--gold2);color:#000}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;transition:border .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent,var(--accent))}
+.stat-label{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:600;font-family:var(--font-brand);color:var(--text-primary)}
+.stat-sub{font-size:12px;color:var(--text-muted);margin-top:4px}
+.stat-sub .up{color:var(--success)}
+.stat-sub .dn{color:var(--danger)}
+.stat-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:32px;opacity:.12;color:var(--text-primary)}
+
+/* PANELS */
+.panel{background:var(--navy2);border:1px solid var(--border);border-radius:10px;margin-bottom:18px}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.panel-title{font-size:14px;font-weight:600}
+.panel-body{padding:0}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:var(--navy3);color:var(--text-muted);font-weight:500;padding:10px 16px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--navy3);color:var(--text-primary)}
+.tbl-actions{display:flex;gap:6px}
+.tbl-btn{background:transparent;border:1px solid var(--border);border-radius:5px;color:var(--text-muted);padding:4px 8px;cursor:pointer;font-size:13px;transition:all .15s}
+.tbl-btn:hover{background:var(--navy3);color:var(--text-primary)}
+.tbl-btn.edit:hover{border-color:var(--accent);color:var(--accent)}
+.tbl-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+.tbl-btn.view:hover{border-color:var(--success);color:var(--success)}
+
+/* BADGES */
+.badge-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.b-active{background:#22c55e22;color:var(--success)}
+.b-expired{background:#ef444422;color:var(--danger)}
+.b-pending{background:#f59e0b22;color:var(--warning)}
+.b-blue{background:#1a9cd822;color:var(--accent)}
+.b-gold{background:#d4a01722;color:var(--gold2)}
+.b-purple{background:#a855f722;color:var(--purple)}
+
+/* AVATAR */
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-left:8px;flex-shrink:0}
+.av-blue{background:#1a9cd822;color:var(--accent)}
+.av-green{background:#22c55e22;color:var(--success)}
+.av-gold{background:#f0b42922;color:var(--gold2)}
+.av-red{background:#ef444422;color:var(--danger)}
+.av-purple{background:#a855f722;color:var(--purple)}
+td .flex-cell{display:flex;align-items:center}
+td .flex-cell span{font-size:13px}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px 16px 0}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));transition:height .4s ease;min-height:4px}
+.bar-lbl{font-size:10px;color:var(--text-muted);margin-top:6px}
+.bar-val{font-size:10px;color:var(--text-muted);margin-bottom:4px}
+
+/* PROGRESS RINGS */
+.rings-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.ring-item{text-align:center}
+.ring-svg{width:72px;height:72px;margin:0 auto}
+.ring-label{font-size:12px;color:var(--text-muted);margin-top:6px}
+.ring-val{font-size:15px;font-weight:600;font-family:var(--font-brand)}
+
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--navy2);border:1px solid var(--border);border-radius:6px;padding:7px 12px;flex:1;max-width:300px}
+.search-box input{background:transparent;border:none;outline:none;font-family:var(--font-ui);font-size:13px;color:var(--text-primary);width:100%}
+.search-box input::placeholder{color:var(--text-muted)}
+.filter-select{background:var(--navy2);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;color:var(--text-secondary);font-family:var(--font-ui);outline:none}
+.filter-select:focus{border-color:var(--accent)}
+
+/* FINANCE */
+.finance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.fin-card{background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.fin-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--fc-color,var(--accent))}
+.fin-title{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.fin-val{font-size:22px;font-weight:700;font-family:var(--font-brand)}
+.fin-sub{font-size:11px;color:var(--text-muted);margin-top:4px}
+
+/* SCHEDULE */
+.schedule-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day-col{background:var(--navy2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.day-col-hdr{background:var(--navy3);padding:8px;text-align:center;font-size:12px;font-weight:600;border-bottom:1px solid var(--border)}
+.class-item{margin:6px;padding:8px;border-radius:6px;border-right:3px solid var(--ci-color,var(--accent));background:var(--ci-bg);cursor:pointer;transition:all .15s}
+.class-item:hover{opacity:.8}
+.ci-name{font-size:12px;font-weight:600;color:var(--text-primary)}
+.ci-time{font-size:10px;color:var(--text-muted);margin-top:2px}
+.ci-coach{font-size:10px;color:var(--text-muted)}
+
+/* WORKOUT TABLE */
+.workout-week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:20px}
+.workout-day-col{background:var(--navy2);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-height:120px}
+.workout-day-hdr{background:var(--navy3);padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border);text-align:center;display:flex;flex-direction:column;gap:2px}
+.workout-day-hdr .date-num{font-size:18px;font-family:var(--font-brand);color:var(--accent)}
+.workout-session{margin:6px;padding:8px;background:var(--navy3);border-radius:6px;border-right:3px solid var(--ws-color,var(--accent));cursor:pointer;transition:all .15s}
+.workout-session:hover{border-color:var(--gold2)}
+.ws-member{font-size:11px;font-weight:600;color:var(--text-primary)}
+.ws-muscles{font-size:10px;color:var(--gold2);margin-top:2px;font-weight:600}
+.ws-exercises{font-size:10px;color:var(--text-muted);margin-top:2px}
+.ws-coach{font-size:10px;color:var(--text-muted);margin-top:3px}
+
+/* SHOP */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.product-card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all .2s;cursor:pointer}
+.product-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.product-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--navy3);position:relative}
+.product-badge{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px}
+.product-info{padding:14px}
+.product-name{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
+.product-cat{font-size:11px;color:var(--text-muted);margin-bottom:10px}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-size:18px;font-weight:700;font-family:var(--font-brand);color:var(--gold2)}
+.product-stock{font-size:11px;color:var(--text-muted)}
+.cart-count{background:var(--danger);color:#fff;font-size:10px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;position:absolute;top:-5px;left:-5px}
+
+/* NOTIFICATIONS */
+.notif-panel{position:fixed;top:var(--header-h);left:0;width:300px;max-height:400px;background:var(--navy2);border:1px solid var(--border);border-radius:0 0 10px 10px;overflow-y:auto;z-index:150;display:none;box-shadow:0 8px 24px #00000060}
+.notif-panel.open{display:block}
+.notif-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer}
+.notif-item:hover{background:var(--navy3)}
+.notif-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ni-warn{background:#f59e0b22;color:var(--warning)}
+.ni-info{background:#1a9cd822;color:var(--accent)}
+.ni-ok{background:#22c55e22;color:var(--success)}
+.notif-text{font-size:12px;color:var(--text-secondary)}
+.notif-text strong{color:var(--text-primary);font-size:13px;display:block;margin-bottom:2px}
+.notif-time{font-size:10px;color:var(--text-muted);margin-top:2px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:#00000088;z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--navy2);border:1px solid var(--border2);border-radius:12px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;padding:24px;position:relative;animation:mslide .2s ease}
+@keyframes mslide{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.modal-close{background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:20px;padding:4px;transition:color .15s}
+.modal-close:hover{color:var(--text-primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row-full{margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:12px;color:var(--text-muted);font-weight:500}
+.form-input,.form-select,.form-textarea{background:var(--navy3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text-primary);font-family:var(--font-ui);outline:none;transition:border .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-textarea{resize:vertical;min-height:70px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--border);padding-top:16px}
+.modal-divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.modal-section-title{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:12px}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:220px 1fr;gap:20px}
+.settings-nav{display:flex;flex-direction:column;gap:2px}
+.sn-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:7px;font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.sn-item:hover{background:var(--navy3);color:var(--text-primary)}
+.sn-item.active{background:var(--accent-glow);color:var(--accent)}
+.settings-panel{background:var(--navy2);border:1px solid var(--border);border-radius:10px;padding:22px}
+.settings-section{margin-bottom:24px}
+.settings-section-title{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.6px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-info .s-title{font-size:13px;font-weight:500}
+.setting-info .s-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+.toggle{position:relative;width:42px;height:24px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--navy4);border-radius:12px;transition:.3s}
+.toggle input:checked+.toggle-track{background:var(--accent)}
+.toggle-thumb{position:absolute;top:3px;right:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked~.toggle-thumb{right:21px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:24px;background:var(--navy3);border:1px solid var(--border2);border-radius:8px;padding:12px 18px;font-size:13px;color:var(--text-primary);z-index:500;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{font-size:18px}
+.toast.t-success{border-color:var(--success)}
+.toast.t-success i{color:var(--success)}
+.toast.t-danger{border-color:var(--danger)}
+.toast.t-danger i{color:var(--danger)}
+
+/* CART SIDEBAR */
+.cart-sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:320px;background:var(--navy2);border-right:1px solid var(--border);z-index:95;transform:translateX(-100%);transition:transform .3s;overflow-y:auto;display:flex;flex-direction:column}
+.cart-sidebar.open{transform:translateX(0)}
+.cart-hdr{padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-title{font-size:15px;font-weight:600}
+.cart-body{padding:14px;flex:1}
+.cart-item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--navy3);border-radius:8px;margin-bottom:8px}
+.cart-item-emoji{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--navy4);border-radius:6px}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:13px;font-weight:600;color:var(--text-primary)}
+.cart-item-price{font-size:12px;color:var(--gold2);font-family:var(--font-brand)}
+.cart-qty{display:flex;align-items:center;gap:6px}
+.qty-btn{background:var(--navy4);border:1px solid var(--border);border-radius:4px;color:var(--text-secondary);width:22px;height:22px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.qty-btn:hover{background:var(--navy5);color:var(--text-primary)}
+.cart-footer{padding:14px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;font-weight:600}
+.cart-total-val{font-family:var(--font-brand);font-size:20px;color:var(--gold2)}
+.empty-cart{text-align:center;padding:40px 0;color:var(--text-muted);font-size:13px}
+.empty-cart i{font-size:48px;display:block;margin-bottom:10px;opacity:.4}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  #sidebar{transform:translateX(100%)}
+  #sidebar.mob-open{transform:translateX(0);width:240px}
+  .schedule-grid{grid-template-columns:1fr}
+  .workout-week-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .form-row-3{grid-template-columns:1fr}
+  .shop-grid{grid-template-columns:1fr 1fr}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--navy4);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--navy5)}
+
+/* SPLASH */
+.splash{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:12px}
+.splash-logo{font-family:var(--font-brand);font-size:48px;font-weight:700;color:var(--accent);letter-spacing:2px}
+.splash-logo span{color:var(--gold2)}
+.splash-bar{width:220px;height:3px;background:var(--navy3);border-radius:2px;overflow:hidden}
+.splash-progress{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .05s linear}
+#app{display:none}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px;color:var(--text-muted)}
+.empty-state i{font-size:48px;display:block;margin:0 auto 12px;opacity:.3}
+.empty-state p{font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo">POWER<span>ZONE</span></div>
+  <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">نظام إدارة النادي الرياضي</div>
+  <div class="splash-bar"><div class="splash-progress" id="splash-prog"></div></div>
+  <div style="font-size:11px;color:var(--text-muted);margin-top:8px" id="splash-txt">جارٍ التحميل...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-hdr">
+    <span class="cart-title"><i class="ti ti-shopping-cart" style="margin-left:6px;color:var(--gold2)"></i>سلة المشتريات</span>
+    <button class="hbtn" onclick="toggleCart()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>المجموع:</span><span class="cart-total-val" id="cart-total-val">$0</span></div>
+    <button class="btn btn-gold" style="width:100%" onclick="checkout()"><i class="ti ti-check"></i> إتمام الطلب</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- HEADER -->
+<header id="header">
+  <button class="hbtn" id="mob-toggle" style="display:none" onclick="toggleMobileSidebar()"><i class="ti ti-menu-2"></i></button>
+  <div class="brand">POWER<span>ZONE</span> <span style="font-family:var(--font-ui);font-size:11px;color:var(--text-muted);font-weight:400">GYM</span></div>
+  <div class="header-search">
+    <i class="ti ti-search"></i>
+    <input type="text" placeholder="بحث... / Search..."/>
+  </div>
+  <div class="header-right">
+    <button class="hbtn" onclick="toggleNotif()"><i class="ti ti-bell"></i><span class="hbadge">3</span></button>
+    <button class="hbtn" onclick="nav('shop');toggleCart(true)" style="position:relative"><i class="ti ti-shopping-cart"></i><span class="cart-count" id="cart-hdr-count" style="display:none">0</span></button>
+    <div class="avatar" title="أحمد المدير">أح</div>
+  </div>
+</header>
+
+<!-- NOTIFICATIONS -->
+<div class="notif-panel" id="notif-panel">
+  <div style="padding:12px 16px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)">الإشعارات</div>
+  <div class="notif-item"><div class="notif-icon ni-warn"><i class="ti ti-clock"></i></div><div class="notif-text"><strong>اشتراكات تنتهي قريباً</strong>8 أعضاء — اشتراكاتهم تنتهي خلال 3 أيام<div class="notif-time">منذ ساعتين</div></div></div>
+  <div class="notif-item"><div class="notif-icon ni-ok"><i class="ti ti-user-plus"></i></div><div class="notif-text"><strong>عضو جديد</strong>كريم يوسف — اشترك بالباقة الشهرية<div class="notif-time">منذ 4 ساعات</div></div></div>
+  <div class="notif-item"><div class="notif-icon ni-info"><i class="ti ti-cash"></i></div><div class="notif-text"><strong>دفعة مستلمة</strong>لارا سمعان — $120 / باقة سنوية<div class="notif-time">أمس</div></div></div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="nav-group">
+    <div class="nav-label">الرئيسية / Main</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><i class="ti ti-layout-dashboard"></i><span>لوحة التحكم</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">الأعضاء / Members</div>
+    <div class="nav-item" onclick="nav('members')"><i class="ti ti-users"></i><span>الأعضاء</span></div>
+    <div class="nav-item" onclick="nav('subscriptions')"><i class="ti ti-id-badge"></i><span>الاشتراكات</span><span class="nav-badge warn">8</span></div>
+    <div class="nav-item" onclick="nav('attendance')"><i class="ti ti-calendar-check"></i><span>الحضور</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">التدريب / Training</div>
+    <div class="nav-item" onclick="nav('workouts')"><i class="ti ti-barbell"></i><span>برامج التمرين</span></div>
+    <div class="nav-item" onclick="nav('schedule')"><i class="ti ti-calendar-event"></i><span>جدول الحصص</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">التشغيل / Operations</div>
+    <div class="nav-item" onclick="nav('finance')"><i class="ti ti-cash"></i><span>المالية</span></div>
+    <div class="nav-item" onclick="nav('staff')"><i class="ti ti-id"></i><span>الكوتشز</span></div>
+    <div class="nav-item" onclick="nav('shop')"><i class="ti ti-shopping-bag"></i><span>المتجر</span><span class="nav-badge" style="background:var(--gold2);color:#000">NEW</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">النظام / System</div>
+    <div class="nav-item" onclick="nav('settings')"><i class="ti ti-settings"></i><span>الإعدادات</span></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ══════ DASHBOARD ══════ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-hdr">
+    <div class="page-title">لوحة التحكم <span>/ Dashboard</span></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="font-size:12px;color:var(--text-muted)">الاثنين، 11 مايو 2026</span>
+      <button class="btn btn-primary" onclick="openModal('addMember')"><i class="ti ti-plus"></i> عضو جديد</button>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--card-accent:var(--accent)"><div class="stat-label">إجمالي الأعضاء</div><div class="stat-val">247</div><div class="stat-sub"><span class="up">↑ 12 هذا الشهر</span></div><i class="ti ti-users stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--success)"><div class="stat-label">أعضاء نشطون</div><div class="stat-val">198</div><div class="stat-sub">من أصل 247 عضو</div><i class="ti ti-user-check stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--gold2)"><div class="stat-label">إيرادات الشهر</div><div class="stat-val">$4,320</div><div class="stat-sub"><span class="up">↑ 8% عن الشهر السابق</span></div><i class="ti ti-cash stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--danger)"><div class="stat-label">تنتهي قريباً</div><div class="stat-val">8</div><div class="stat-sub"><span class="dn">خلال 7 أيام</span></div><i class="ti ti-clock stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--warning)"><div class="stat-label">حضور اليوم</div><div class="stat-val">63</div><div class="stat-sub">آخر تحديث: 10:42 ص</div><i class="ti ti-door-enter stat-icon"></i></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-hdr"><span class="panel-title"><i class="ti ti-chart-bar" style="margin-left:6px;color:var(--accent)"></i>حضور الأسبوع</span></div>
+      <div class="bar-chart" id="bar-chart"></div>
+      <div style="height:8px"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="panel-title"><i class="ti ti-clock" style="margin-left:6px;color:var(--warning)"></i>اشتراكات تنتهي قريباً</span><span class="badge-pill b-pending">8 عضو</span></div>
+      <div class="panel-body"><table class="tbl"><thead><tr><th>العضو</th><th>الباقة</th><th>ينتهي بعد</th><th></th></tr></thead><tbody id="exp-tbl"></tbody></table></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-hdr"><span class="panel-title"><i class="ti ti-receipt" style="margin-left:6px;color:var(--success)"></i>آخر الدفعات</span></div>
+      <div class="panel-body"><table class="tbl"><thead><tr><th>العضو</th><th>المبلغ</th><th>الباقة</th><th>التاريخ</th></tr></thead><tbody id="pay-tbl"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span class="panel-title"><i class="ti ti-chart-pie" style="margin-left:6px;color:var(--gold2)"></i>توزيع الباقات</span></div>
+      <div class="rings-row" id="rings-row"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MEMBERS ══════ -->
+<div class="page" id="page-members">
+  <div class="page-hdr">
+    <div class="page-title">الأعضاء <span>/ Members</span></div>
+    <button class="btn btn-primary" onclick="openModal('addMember')"><i class="ti ti-plus"></i> إضافة عضو</button>
+  </div>
+  <div class="toolbar">
+    <div class="search-box"><i class="ti ti-search" style="color:var(--text-muted)"></i><input type="text" placeholder="بحث بالاسم أو الهاتف..." oninput="filterMembers(this.value)"/></div>
+    <select class="filter-select" onchange="filterMemberStatus(this.value)"><option value="">كل الحالات</option><option value="active">نشط</option><option value="expired">منتهي</option><option value="pending">معلق</option></select>
+    <select class="filter-select"><option>كل الباقات</option><option>شهري</option><option>ربع سنوي</option><option>سنوي</option></select>
+    <span style="font-size:12px;color:var(--text-muted);margin-right:auto" id="members-count">247 عضو</span>
+    <button class="btn btn-outline"><i class="ti ti-download"></i> تصدير</button>
+  </div>
+  <div class="panel">
+    <div class="panel-body">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>العضو</th><th>الهاتف</th><th>الباقة</th><th>الحالة</th><th>ينتهي في</th><th>انضم في</th><th>إجراءات</th></tr></thead>
+        <tbody id="members-tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SUBSCRIPTIONS ══════ -->
+<div class="page" id="page-subscriptions">
+  <div class="page-hdr">
+    <div class="page-title">الاشتراكات <span>/ Subscriptions</span></div>
+    <button class="btn btn-primary" onclick="openModal('addMember')"><i class="ti ti-plus"></i> اشتراك جديد</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--card-accent:var(--success)"><div class="stat-label">نشطة</div><div class="stat-val">198</div><i class="ti ti-check stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--danger)"><div class="stat-label">منتهية</div><div class="stat-val">31</div><i class="ti ti-x stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--warning)"><div class="stat-label">تنتهي هذا الأسبوع</div><div class="stat-val">8</div><i class="ti ti-alert-triangle stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--gold2)"><div class="stat-label">إجمالي الإيرادات</div><div class="stat-val">$4,320</div><i class="ti ti-cash stat-icon"></i></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">الباقات المتاحة</span><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">تعديل الأسعار</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;padding:18px">
+      <div style="background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;border-top:3px solid var(--accent)"><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">شهري</div><div style="font-size:28px;font-weight:700;font-family:var(--font-brand)">$35</div><div style="font-size:11px;color:var(--text-muted);margin:8px 0">/ شهر</div><div class="badge-pill b-active" style="margin:0 auto;width:fit-content">89 مشترك</div></div>
+      <div style="background:var(--navy3);border:2px solid var(--gold2);border-radius:10px;padding:18px;text-align:center;position:relative"><div style="position:absolute;top:-10px;right:50%;transform:translateX(50%);background:var(--gold2);color:#000;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px">الأكثر طلباً</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">ربع سنوي</div><div style="font-size:28px;font-weight:700;font-family:var(--font-brand);color:var(--gold2)">$90</div><div style="font-size:11px;color:var(--text-muted);margin:8px 0">/ 3 أشهر</div><div class="badge-pill b-gold" style="margin:0 auto;width:fit-content">76 مشترك</div></div>
+      <div style="background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;border-top:3px solid var(--success)"><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">نصف سنوي</div><div style="font-size:28px;font-weight:700;font-family:var(--font-brand)">$160</div><div style="font-size:11px;color:var(--text-muted);margin:8px 0">/ 6 أشهر</div><div class="badge-pill b-active" style="margin:0 auto;width:fit-content">22 مشترك</div></div>
+      <div style="background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;border-top:3px solid var(--accent2)"><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">سنوي</div><div style="font-size:28px;font-weight:700;font-family:var(--font-brand)">$280</div><div style="font-size:11px;color:var(--text-muted);margin:8px 0">/ سنة</div><div class="badge-pill b-blue" style="margin:0 auto;width:fit-content">11 مشترك</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ ATTENDANCE ══════ -->
+<div class="page" id="page-attendance">
+  <div class="page-hdr">
+    <div class="page-title">الحضور <span>/ Attendance</span></div>
+    <button class="btn btn-primary" onclick="openModal('addAttendance')"><i class="ti ti-qrcode"></i> تسجيل حضور</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--card-accent:var(--accent)"><div class="stat-label">حضور اليوم</div><div class="stat-val">63</div><div class="stat-sub">من أصل 198 نشط</div></div>
+    <div class="stat-card" style="--card-accent:var(--success)"><div class="stat-label">متوسط الحضور اليومي</div><div class="stat-val">71</div><div class="stat-sub">هذا الشهر</div></div>
+    <div class="stat-card" style="--card-accent:var(--gold2)"><div class="stat-label">أعلى حضور</div><div class="stat-val">114</div><div class="stat-sub">الاثنين 6 مايو</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">حضور اليوم / Today's Check-ins</span><span style="font-size:12px;color:var(--text-muted)">آخر تحديث: 10:42 ص</span></div>
+    <div class="panel-body"><table class="tbl"><thead><tr><th>العضو</th><th>وقت الدخول</th><th>الباقة</th><th>الحالة</th></tr></thead><tbody id="att-tbl"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════ FINANCE ══════ -->
+<div class="page" id="page-finance">
+  <div class="page-hdr">
+    <div class="page-title">المالية <span>/ Finance</span></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline"><i class="ti ti-download"></i> تصدير</button>
+      <button class="btn btn-primary" onclick="openModal('addPayment')"><i class="ti ti-plus"></i> تسجيل دفعة</button>
+    </div>
+  </div>
+  <div class="finance-summary">
+    <div class="fin-card" style="--fc-color:var(--success)"><div class="fin-title">إيرادات الشهر</div><div class="fin-val" style="color:var(--success)">$4,320</div><div class="fin-sub">↑ 8% عن أبريل</div></div>
+    <div class="fin-card" style="--fc-color:var(--gold2)"><div class="fin-title">إجمالي السنة</div><div class="fin-val" style="color:var(--gold2)">$38,760</div><div class="fin-sub">يناير — مايو 2026</div></div>
+    <div class="fin-card" style="--fc-color:var(--danger)"><div class="fin-title">مبالغ معلقة</div><div class="fin-val" style="color:var(--danger)">$640</div><div class="fin-sub">12 عضو لم يدفع</div></div>
+    <div class="fin-card" style="--fc-color:var(--accent)"><div class="fin-title">متوسط الإيراد / عضو</div><div class="fin-val" style="color:var(--accent)">$17.5</div><div class="fin-sub">هذا الشهر</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">سجل الدفعات</span></div>
+    <div class="panel-body"><table class="tbl"><thead><tr><th>#</th><th>العضو</th><th>المبلغ</th><th>الباقة</th><th>طريقة الدفع</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="finance-tbl"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════ SCHEDULE ══════ -->
+<div class="page" id="page-schedule">
+  <div class="page-hdr">
+    <div class="page-title">جدول الحصص <span>/ Class Schedule</span></div>
+    <button class="btn btn-primary" onclick="openModal('addClass')"><i class="ti ti-plus"></i> إضافة حصة</button>
+  </div>
+  <div class="schedule-grid" id="schedule-grid"></div>
+</div>
+
+<!-- ══════ WORKOUT PLANS ══════ -->
+<div class="page" id="page-workouts">
+  <div class="page-hdr">
+    <div class="page-title">برامج التمرين <span>/ Workout Plans</span></div>
+    <div style="display:flex;gap:10px">
+      <select class="filter-select" id="workout-week-filter" onchange="renderWorkoutWeek()">
+        <option value="2026-05-11">الأسبوع: 11–17 مايو</option>
+        <option value="2026-05-18">الأسبوع: 18–24 مايو</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('addWorkout')"><i class="ti ti-plus"></i> إضافة برنامج</button>
+    </div>
+  </div>
+
+  <!-- Weekly calendar view -->
+  <div class="panel" style="margin-bottom:20px">
+    <div class="panel-hdr"><span class="panel-title"><i class="ti ti-calendar-week" style="margin-left:6px;color:var(--accent)"></i>عرض الأسبوع / Weekly View</span></div>
+    <div style="padding:14px"><div class="workout-week-grid" id="workout-week-grid"></div></div>
+  </div>
+
+  <!-- Detail table -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title"><i class="ti ti-list" style="margin-left:6px;color:var(--gold2)"></i>تفاصيل البرامج</span>
+      <div style="display:flex;gap:8px">
+        <select class="filter-select" id="workout-member-filter" onchange="filterWorkouts()"><option value="">كل الأعضاء</option></select>
+        <select class="filter-select" id="workout-day-filter" onchange="filterWorkouts()"><option value="">كل الأيام</option></select>
+      </div>
+    </div>
+    <div class="panel-body">
+      <table class="tbl">
+        <thead><tr><th>العضو</th><th>اليوم</th><th>العضلات المستهدفة</th><th>التمارين</th><th>المجموعات</th><th>الكوتش</th><th>ملاحظات</th><th>إجراءات</th></tr></thead>
+        <tbody id="workout-tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ STAFF ══════ -->
+<div class="page" id="page-staff">
+  <div class="page-hdr">
+    <div class="page-title">الكوتشز والموظفين <span>/ Staff</span></div>
+    <button class="btn btn-primary" onclick="openModal('addStaff')"><i class="ti ti-plus"></i> إضافة موظف</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px" id="staff-cards"></div>
+</div>
+
+<!-- ══════ SHOP ══════ -->
+<div class="page" id="page-shop">
+  <div class="page-hdr">
+    <div class="page-title">المتجر <span>/ Shop</span></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-outline" onclick="openModal('addProduct')"><i class="ti ti-plus"></i> إضافة منتج</button>
+      <button class="btn btn-gold" onclick="toggleCart(true)" style="position:relative">
+        <i class="ti ti-shopping-cart"></i> السلة
+        <span id="cart-btn-count" style="display:none;background:#000;color:var(--gold2);font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+    <button class="btn btn-primary shop-cat active-cat" data-cat="" onclick="filterShop(this,'')">الكل</button>
+    <button class="btn btn-outline shop-cat" data-cat="بروتين" onclick="filterShop(this,'بروتين')">🥤 بروتين</button>
+    <button class="btn btn-outline shop-cat" data-cat="ملابس" onclick="filterShop(this,'ملابس')">👕 ملابس</button>
+    <button class="btn btn-outline shop-cat" data-cat="معدات" onclick="filterShop(this,'معدات')">🏋️ معدات</button>
+    <button class="btn btn-outline shop-cat" data-cat="مكملات" onclick="filterShop(this,'مكملات')">💊 مكملات</button>
+    <button class="btn btn-outline shop-cat" data-cat="اكسسوارات" onclick="filterShop(this,'اكسسوارات')">🎽 اكسسوارات</button>
+  </div>
+
+  <!-- Sales stats -->
+  <div class="stats-grid" style="margin-bottom:18px">
+    <div class="stat-card" style="--card-accent:var(--gold2)"><div class="stat-label">مبيعات الشهر</div><div class="stat-val">$1,240</div><div class="stat-sub"><span class="up">↑ 15% عن الشهر السابق</span></div><i class="ti ti-shopping-bag stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--accent)"><div class="stat-label">عدد المنتجات</div><div class="stat-val" id="products-count">12</div><div class="stat-sub">منتج في المخزون</div><i class="ti ti-package stat-icon"></i></div>
+    <div class="stat-card" style="--card-accent:var(--danger)"><div class="stat-label">مخزون منخفض</div><div class="stat-val">3</div><div class="stat-sub"><span class="dn">أقل من 5 قطع</span></div><i class="ti ti-alert-triangle stat-icon"></i></div>
+  </div>
+
+  <div class="shop-grid" id="shop-grid"></div>
+</div>
+
+<!-- ══════ SETTINGS ══════ -->
+<div class="page" id="page-settings">
+  <div class="page-hdr">
+    <div class="page-title">الإعدادات <span>/ Settings</span></div>
+    <button class="btn btn-primary" onclick="showToast('تم حفظ التغييرات','success')"><i class="ti ti-device-floppy"></i> حفظ</button>
+  </div>
+  <div class="settings-grid">
+    <div class="settings-nav">
+      <div class="sn-item active"><i class="ti ti-building"></i> بيانات النادي</div>
+      <div class="sn-item"><i class="ti ti-users"></i> المستخدمين</div>
+      <div class="sn-item"><i class="ti ti-bell"></i> الإشعارات</div>
+      <div class="sn-item"><i class="ti ti-lock"></i> الأمان</div>
+      <div class="sn-item"><i class="ti ti-database"></i> النسخ الاحتياطي</div>
+    </div>
+    <div class="settings-panel">
+      <div class="settings-section">
+        <div class="settings-section-title">بيانات النادي / Gym Info</div>
+        <div class="form-row"><div class="form-group"><label class="form-label">اسم النادي</label><input class="form-input" value="PowerZone GYM"/></div><div class="form-group"><label class="form-label">رقم الهاتف</label><input class="form-input" value="+961 70 123456"/></div></div>
+        <div class="form-row"><div class="form-group"><label class="form-label">العنوان</label><input class="form-input" value="بعلبك، لبنان"/></div><div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" value="info@powerzone.gym"/></div></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">الإشعارات / Notifications</div>
+        <div class="setting-row"><div class="setting-info"><div class="s-title">تنبيه انتهاء الاشتراك</div><div class="s-desc">إرسال تنبيه قبل 7 أيام</div></div><label class="toggle"><input type="checkbox" checked/><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+        <div class="setting-row"><div class="setting-info"><div class="s-title">تقرير يومي</div><div class="s-desc">إرسال ملخص الحضور والمبيعات</div></div><label class="toggle"><input type="checkbox" checked/><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+        <div class="setting-row"><div class="setting-info"><div class="s-title">تنبيه الديون</div><div class="s-desc">تنبيه عند وجود مبالغ معلقة</div></div><label class="toggle"><input type="checkbox"/><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div><!-- /app -->
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- ADD MEMBER -->
+<div class="modal-overlay" id="modal-addMember">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-user-plus" style="color:var(--accent)"></i>إضافة / تعديل عضو</span>
+      <button class="modal-close" onclick="closeModal('addMember')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الاسم الكامل *</label><input class="form-input" id="m-name" placeholder="أحمد محمود"/></div><div class="form-group"><label class="form-label">رقم الهاتف *</label><input class="form-input" id="m-phone" placeholder="+961 70 123456"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">تاريخ الميلاد</label><input class="form-input" id="m-dob" type="date"/></div><div class="form-group"><label class="form-label">الجنس</label><select class="form-select" id="m-gender"><option>ذكر</option><option>أنثى</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الباقة *</label><select class="form-select" id="m-plan"><option>شهري — $35</option><option>ربع سنوي — $90</option><option>نصف سنوي — $160</option><option>سنوي — $280</option></select></div><div class="form-group"><label class="form-label">الكوتش</label><select class="form-select" id="m-coach"><option>بدون كوتش</option><option>طارق سلامة</option><option>سارة عيد</option><option>جاد نصر</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">تاريخ بداية الاشتراك</label><input class="form-input" id="m-start" type="date"/></div><div class="form-group"><label class="form-label">طريقة الدفع</label><select class="form-select" id="m-method"><option>كاش</option><option>بطاقة</option><option>تحويل</option></select></div></div>
+    <div class="form-row-full"><div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-textarea" id="m-notes" placeholder="أي ملاحظات إضافية..."></textarea></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addMember')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveMember()"><i class="ti ti-check"></i> حفظ العضو</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD WORKOUT -->
+<div class="modal-overlay" id="modal-addWorkout">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-barbell" style="color:var(--accent)"></i>إضافة / تعديل برنامج تمرين</span>
+      <button class="modal-close" onclick="closeModal('addWorkout')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">العضو *</label><select class="form-select" id="w-member"><option>أحمد الحسن</option><option>لارا سمعان</option><option>كريم يوسف</option><option>مي عبد الله</option><option>طوني معوض</option></select></div><div class="form-group"><label class="form-label">اليوم *</label><select class="form-select" id="w-day"><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option><option>السبت</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">العضلات المستهدفة *</label><input class="form-input" id="w-muscles" placeholder="صدر + قدم"/></div><div class="form-group"><label class="form-label">الكوتش</label><select class="form-select" id="w-coach"><option>طارق سلامة</option><option>سارة عيد</option><option>جاد نصر</option></select></div></div>
+    <div class="form-row-full"><div class="form-group"><label class="form-label">التمارين (افصل بـ /)</label><input class="form-input" id="w-exercises" placeholder="Bench Press / Squat / Leg Press"/></div></div>
+    <div class="form-row-3">
+      <div class="form-group"><label class="form-label">المجموعات</label><input class="form-input" id="w-sets" placeholder="4" type="number" min="1" max="20"/></div>
+      <div class="form-group"><label class="form-label">التكرارات</label><input class="form-input" id="w-reps" placeholder="10-12"/></div>
+      <div class="form-group"><label class="form-label">وقت الراحة (ث)</label><input class="form-input" id="w-rest" placeholder="60" type="number"/></div>
+    </div>
+    <div class="form-row-full"><div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-textarea" id="w-notes" placeholder="كارديو 15 دقيقة بعد التمرين..."></textarea></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addWorkout')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveWorkout()"><i class="ti ti-check"></i> حفظ البرنامج</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PAYMENT -->
+<div class="modal-overlay" id="modal-addPayment">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-cash" style="color:var(--success)"></i>تسجيل دفعة جديدة</span>
+      <button class="modal-close" onclick="closeModal('addPayment')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">العضو *</label><select class="form-select"><option>أحمد الحسن</option><option>لارا سمعان</option><option>كريم يوسف</option></select></div><div class="form-group"><label class="form-label">المبلغ *</label><input class="form-input" placeholder="$35"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الباقة</label><select class="form-select"><option>شهري</option><option>ربع سنوي</option><option>سنوي</option></select></div><div class="form-group"><label class="form-label">طريقة الدفع</label><select class="form-select"><option>كاش</option><option>بطاقة</option><option>تحويل</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">التاريخ</label><input class="form-input" type="date"/></div><div class="form-group"><label class="form-label">ملاحظات</label><input class="form-input" placeholder="اختياري"/></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addPayment')">إلغاء</button>
+      <button class="btn btn-success" onclick="closeModal('addPayment');showToast('تم تسجيل الدفعة بنجاح','success')"><i class="ti ti-check"></i> حفظ الدفعة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STAFF -->
+<div class="modal-overlay" id="modal-addStaff">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-id" style="color:var(--accent)"></i>إضافة / تعديل موظف</span>
+      <button class="modal-close" onclick="closeModal('addStaff')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الاسم الكامل *</label><input class="form-input" placeholder="طارق سلامة"/></div><div class="form-group"><label class="form-label">الهاتف</label><input class="form-input" placeholder="+961 70 ..."/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">المسمى الوظيفي *</label><input class="form-input" placeholder="كوتش رئيسي"/></div><div class="form-group"><label class="form-label">التخصص</label><input class="form-input" placeholder="باوربليفتينج، كروسفيت"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الراتب الشهري</label><input class="form-input" placeholder="$800" type="number"/></div><div class="form-group"><label class="form-label">تاريخ الانضمام</label><input class="form-input" type="date"/></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addStaff')">إلغاء</button>
+      <button class="btn btn-primary" onclick="closeModal('addStaff');showToast('تم إضافة الموظف بنجاح','success')"><i class="ti ti-check"></i> حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLASS -->
+<div class="modal-overlay" id="modal-addClass">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-calendar-event" style="color:var(--accent)"></i>إضافة حصة جديدة</span>
+      <button class="modal-close" onclick="closeModal('addClass')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">اسم الحصة *</label><input class="form-input" placeholder="كروسفيت"/></div><div class="form-group"><label class="form-label">الكوتش *</label><select class="form-select"><option>طارق سلامة</option><option>سارة عيد</option><option>جاد نصر</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">اليوم *</label><select class="form-select"><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option><option>السبت</option></select></div><div class="form-group"><label class="form-label">الوقت *</label><input class="form-input" type="time"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">المدة (دقيقة)</label><input class="form-input" placeholder="60" type="number"/></div><div class="form-group"><label class="form-label">الطاقة الاستيعابية</label><input class="form-input" placeholder="20" type="number"/></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addClass')">إلغاء</button>
+      <button class="btn btn-primary" onclick="closeModal('addClass');showToast('تمت إضافة الحصة بنجاح','success')"><i class="ti ti-check"></i> حفظ الحصة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PRODUCT -->
+<div class="modal-overlay" id="modal-addProduct">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-package" style="color:var(--gold2)"></i>إضافة / تعديل منتج</span>
+      <button class="modal-close" onclick="closeModal('addProduct')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">اسم المنتج *</label><input class="form-input" placeholder="بروتين واي / Whey Protein"/></div><div class="form-group"><label class="form-label">الفئة *</label><select class="form-select"><option>بروتين</option><option>ملابس</option><option>معدات</option><option>مكملات</option><option>اكسسوارات</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">السعر ($) *</label><input class="form-input" placeholder="45" type="number"/></div><div class="form-group"><label class="form-label">الكمية في المخزون</label><input class="form-input" placeholder="20" type="number"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">الإيموجي / الرمز</label><input class="form-input" placeholder="🥤"/></div><div class="form-group"><label class="form-label">الحالة</label><select class="form-select"><option>متوفر</option><option>نفد</option><option>عرض خاص</option></select></div></div>
+    <div class="form-row-full"><div class="form-group"><label class="form-label">الوصف</label><textarea class="form-textarea" placeholder="وصف المنتج..."></textarea></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addProduct')">إلغاء</button>
+      <button class="btn btn-primary" onclick="closeModal('addProduct');showToast('تمت إضافة المنتج بنجاح','success')"><i class="ti ti-check"></i> حفظ المنتج</button>
+    </div>
+  </div>
+</div>
+
+<!-- ATTEND MODAL -->
+<div class="modal-overlay" id="modal-addAttendance">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-qrcode" style="color:var(--accent)"></i>تسجيل حضور</span>
+      <button class="modal-close" onclick="closeModal('addAttendance')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row-full"><div class="form-group"><label class="form-label">العضو *</label><select class="form-select"><option>أحمد الحسن</option><option>لارا سمعان</option><option>كريم يوسف</option><option>رنا فرحات</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">وقت الدخول</label><input class="form-input" type="time"/></div><div class="form-group"><label class="form-label">التاريخ</label><input class="form-input" type="date"/></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addAttendance')">إلغاء</button>
+      <button class="btn btn-primary" onclick="closeModal('addAttendance');showToast('تم تسجيل الحضور','success')"><i class="ti ti-check"></i> تسجيل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════ DATA ══════
+const members=[
+  {id:1,name:'أحمد الحسن',phone:'70-111222',plan:'سنوي',status:'active',exp:'2026-12-01',joined:'2026-01-10',av:'أح',avc:'blue'},
+  {id:2,name:'لارا سمعان',phone:'71-223344',plan:'ربع سنوي',status:'active',exp:'2026-07-15',joined:'2026-04-15',av:'لس',avc:'green'},
+  {id:3,name:'كريم يوسف',phone:'76-334455',plan:'شهري',status:'active',exp:'2026-06-11',joined:'2026-05-11',av:'كي',avc:'gold'},
+  {id:4,name:'مي عبد الله',phone:'03-445566',plan:'شهري',status:'expired',exp:'2026-05-01',joined:'2025-11-01',av:'مع',avc:'red'},
+  {id:5,name:'طوني معوض',phone:'70-556677',plan:'نصف سنوي',status:'active',exp:'2026-09-20',joined:'2026-03-20',av:'طم',avc:'blue'},
+  {id:6,name:'رنا فرحات',phone:'78-667788',plan:'شهري',status:'pending',exp:'2026-05-14',joined:'2026-04-14',av:'رف',avc:'gold'},
+  {id:7,name:'جاد نعمة',phone:'71-778899',plan:'ربع سنوي',status:'active',exp:'2026-08-01',joined:'2026-05-01',av:'جن',avc:'green'},
+  {id:8,name:'سلوى الأمير',phone:'03-889900',plan:'سنوي',status:'active',exp:'2027-01-20',joined:'2026-01-20',av:'سأ',avc:'blue'},
+  {id:9,name:'حسان رضا',phone:'70-990011',plan:'شهري',status:'expired',exp:'2026-04-30',joined:'2026-03-30',av:'حر',avc:'red'},
+  {id:10,name:'نور خليل',phone:'76-001122',plan:'نصف سنوي',status:'active',exp:'2026-10-05',joined:'2026-04-05',av:'نخ',avc:'green'},
+];
+
+const payments=[
+  {id:'INV-0042',member:'لارا سمعان',amount:'$120',plan:'ربع سنوي',method:'كاش',date:'2026-05-11',status:'paid'},
+  {id:'INV-0041',member:'كريم يوسف',amount:'$35',plan:'شهري',method:'كاش',date:'2026-05-11',status:'paid'},
+  {id:'INV-0040',member:'أحمد الحسن',amount:'$280',plan:'سنوي',method:'بطاقة',date:'2026-05-10',status:'paid'},
+  {id:'INV-0039',member:'رنا فرحات',amount:'$35',plan:'شهري',method:'كاش',date:'2026-05-09',status:'pending'},
+  {id:'INV-0038',member:'جاد نعمة',amount:'$90',plan:'ربع سنوي',method:'تحويل',date:'2026-05-08',status:'paid'},
+  {id:'INV-0037',member:'طوني معوض',amount:'$160',plan:'نصف سنوي',method:'كاش',date:'2026-05-07',status:'paid'},
+  {id:'INV-0036',member:'مي عبد الله',amount:'$35',plan:'شهري',method:'كاش',date:'2026-05-05',status:'pending'},
+];
+
+const expiringM=[
+  {name:'رنا فرحات',plan:'شهري',days:3},
+  {name:'حسان رضا',plan:'شهري',days:4},
+  {name:'مي عبد الله',plan:'شهري',days:5},
+  {name:'نور خليل',plan:'نصف سنوي',days:6},
+  {name:'طوني معوض',plan:'شهري',days:7},
+];
+
+const staffData=[
+  {name:'طارق سلامة',role:'كوتش رئيسي',spec:'باوربليفتينج، كروسفيت',members:42,av:'طس',avc:'blue'},
+  {name:'سارة عيد',role:'مدربة لياقة',spec:'كارديو، يوغا',members:35,av:'سع',avc:'green'},
+  {name:'جاد نصر',role:'مدرب مبتدئين',spec:'تضخيم، كارديو',members:28,av:'جن',avc:'gold'},
+  {name:'ليلى حلو',role:'مديرة الاستقبال',spec:'—',members:0,av:'له',avc:'red'},
+];
+
+const scheduleData={
+  'الأحد':[{name:'كروسفيت',time:'07:00',coach:'طارق',color:'#1a9cd8'},{name:'يوغا',time:'18:00',coach:'سارة',color:'#22c55e'}],
+  'الاثنين':[{name:'باوربليفتينج',time:'08:00',coach:'طارق',color:'#d4a017'},{name:'كارديو',time:'17:00',coach:'سارة',color:'#ef4444'},{name:'زومبا',time:'19:00',coach:'سارة',color:'#a855f7'}],
+  'الثلاثاء':[{name:'كروسفيت',time:'07:00',coach:'طارق',color:'#1a9cd8'},{name:'يوغا',time:'18:00',coach:'سارة',color:'#22c55e'}],
+  'الأربعاء':[{name:'دفاع شخصي',time:'09:00',coach:'جاد',color:'#f59e0b'},{name:'كارديو',time:'17:00',coach:'سارة',color:'#ef4444'}],
+  'الخميس':[{name:'باوربليفتينج',time:'08:00',coach:'طارق',color:'#d4a017'},{name:'كروسفيت',time:'18:00',coach:'طارق',color:'#1a9cd8'},{name:'يوغا',time:'20:00',coach:'سارة',color:'#22c55e'}],
+  'الجمعة':[{name:'كارديو',time:'09:00',coach:'سارة',color:'#ef4444'}],
+  'السبت':[{name:'كروسفيت',time:'07:00',coach:'طارق',color:'#1a9cd8'},{name:'زومبا',time:'17:00',coach:'سارة',color:'#a855f7'}],
+};
+
+const attendToday=[
+  {member:'أحمد الحسن',time:'07:12',plan:'سنوي',status:'active'},
+  {member:'طوني معوض',time:'07:34',plan:'نصف سنوي',status:'active'},
+  {member:'نور خليل',time:'08:01',plan:'نصف سنوي',status:'active'},
+  {member:'لارا سمعان',time:'08:22',plan:'ربع سنوي',status:'active'},
+  {member:'جاد نعمة',time:'09:05',plan:'ربع سنوي',status:'active'},
+  {member:'سلوى الأمير',time:'09:18',plan:'سنوي',status:'active'},
+  {member:'كريم يوسف',time:'09:44',plan:'شهري',status:'active'},
+  {member:'رنا فرحات',time:'10:10',plan:'شهري',status:'pending'},
+];
+
+const weekDays=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const weekDates=['11','12','13','14','15','16','17']; // May 2026
+const barData=[45,72,61,88,79,53,63];
+
+// Workout plans data - extended with sets/reps
+let workoutPlans=[
+  {member:'أحمد الحسن',day:'الاثنين',muscles:'صدر + قدم',exercises:'Bench Press / Squat / Leg Press',sets:'4',reps:'10-12',rest:'60',coach:'طارق سلامة',notes:'كارديو 15 دقيقة'},
+  {member:'أحمد الحسن',day:'الأربعاء',muscles:'ظهر + بايسبس',exercises:'Pull Down / Barbell Row / Hammer Curl',sets:'4',reps:'12',rest:'60',coach:'طارق سلامة',notes:'تمدد بعد التمرين'},
+  {member:'أحمد الحسن',day:'الجمعة',muscles:'كتف + ترايسبس',exercises:'Shoulder Press / Lateral Raise / Tricep',sets:'3',reps:'12-15',rest:'45',coach:'طارق سلامة',notes:'وزن متوسط'},
+  {member:'لارا سمعان',day:'الثلاثاء',muscles:'ظهر + بايسبس',exercises:'Pull Down / Seated Row / Curl',sets:'3',reps:'15',rest:'45',coach:'سارة عيد',notes:'تمارين خفيفة'},
+  {member:'لارا سمعان',day:'الخميس',muscles:'صدر + كتف',exercises:'Dumbbell Press / Fly / Lateral Raise',sets:'3',reps:'12',rest:'45',coach:'سارة عيد',notes:''},
+  {member:'لارا سمعان',day:'السبت',muscles:'قدم + كور',exercises:'Squat / Leg Curl / Plank / Crunch',sets:'4',reps:'15',rest:'45',coach:'سارة عيد',notes:'كارديو 20 دقيقة'},
+  {member:'كريم يوسف',day:'الاثنين',muscles:'صدر',exercises:'Bench Press / Incline / Cable Fly',sets:'5',reps:'8-10',rest:'90',coach:'جاد نصر',notes:'زيادة الأوزان تدريجياً'},
+  {member:'كريم يوسف',day:'الخميس',muscles:'كتف + ترايسبس',exercises:'Shoulder Press / Lateral Raise / Dips',sets:'4',reps:'10',rest:'60',coach:'جاد نصر',notes:''},
+  {member:'طوني معوض',day:'الأحد',muscles:'ظهر',exercises:'Deadlift / Pull Down / Row',sets:'5',reps:'6-8',rest:'120',coach:'طارق سلامة',notes:'وزن ثقيل'},
+  {member:'طوني معوض',day:'الأربعاء',muscles:'قدم',exercises:'Squat / Leg Press / Romanian DL',sets:'5',reps:'8',rest:'90',coach:'طارق سلامة',notes:''},
+];
+
+// Colors per member
+const memberColors={'أحمد الحسن':'#1a9cd8','لارا سمعان':'#22c55e','كريم يوسف':'#f0b429','طوني معوض':'#a855f7','رنا فرحات':'#ef4444'};
+
+// SHOP DATA
+let shopItems=[
+  {id:1,name:'بروتين واي 2KG',cat:'بروتين',price:45,stock:8,emoji:'🥤',badge:'الأكثر مبيعاً',badgeColor:'var(--gold2)',badgeText:'#000'},
+  {id:2,name:'بروتين كاسين',cat:'بروتين',price:38,stock:5,emoji:'🧉',badge:'',badgeColor:'',badgeText:''},
+  {id:3,name:'تيشيرت PowerZone',cat:'ملابس',price:18,stock:20,emoji:'👕',badge:'جديد',badgeColor:'var(--accent)',badgeText:'#fff'},
+  {id:4,name:'شورت تمرين',cat:'ملابس',price:14,stock:15,emoji:'🩳',badge:'',badgeColor:'',badgeText:''},
+  {id:5,name:'قفازات تمرين',cat:'اكسسوارات',price:12,stock:10,emoji:'🥊',badge:'',badgeColor:'',badgeText:''},
+  {id:6,name:'حزام تمرين',cat:'اكسسوارات',price:22,stock:6,emoji:'🎽',badge:'',badgeColor:'',badgeText:''},
+  {id:7,name:'كرياتين مونوهيدرات',cat:'مكملات',price:28,stock:3,emoji:'💊',badge:'مخزون منخفض',badgeColor:'var(--danger)',badgeText:'#fff'},
+  {id:8,name:'BCAA',cat:'مكملات',price:25,stock:9,emoji:'🧪',badge:'',badgeColor:'',badgeText:''},
+  {id:9,name:'دمبل 5KG',cat:'معدات',price:35,stock:2,emoji:'🏋️',badge:'مخزون منخفض',badgeColor:'var(--danger)',badgeText:'#fff'},
+  {id:10,name:'حبل تمرين',cat:'معدات',price:8,stock:12,emoji:'🪢',badge:'',badgeColor:'',badgeText:''},
+  {id:11,name:'شيكر',cat:'اكسسوارات',price:7,stock:18,emoji:'🫙',badge:'عرض',badgeColor:'var(--success)',badgeText:'#fff'},
+  {id:12,name:'فيتامين D3',cat:'مكملات',price:15,stock:11,emoji:'☀️',badge:'',badgeColor:'',badgeText:''},
+];
+
+// Cart state
+let cart={};
+
+// ══════ NAVIGATION ══════
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+  });
+  document.getElementById('notif-panel').classList.remove('open');
+}
+
+// ══════ MODAL ══════
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+
+// ══════ TOAST ══════
+function showToast(msg,type){
+  type=type||'success';
+  var t=document.getElementById('toast');
+  var icon=type==='success'?'ti-check':'ti-x';
+  t.className='toast t-'+type+' show';
+  t.querySelector('i').className='ti '+icon;
+  document.getElementById('toast-msg').textContent=msg;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════ NOTIF ══════
+function toggleNotif(){document.getElementById('notif-panel').classList.toggle('open')}
+document.addEventListener('click',function(e){
+  var p=document.getElementById('notif-panel');
+  if(!p.contains(e.target)&&!e.target.closest('[onclick="toggleNotif()"]'))p.classList.remove('open');
+});
+
+// ══════ MOBILE ══════
+function toggleMobileSidebar(){document.getElementById('sidebar').classList.toggle('mob-open')}
+
+// ══════ RENDER DASHBOARD ══════
+function renderBarChart(){
+  var c=document.getElementById('bar-chart');
+  var max=Math.max.apply(null,barData);
+  var html='';
+  for(var i=0;i<weekDays.length;i++){
+    var h=Math.round(barData[i]/max*90);
+    var gold=i===1?'background:linear-gradient(180deg,var(--gold2),var(--gold));':'';
+    html+='<div class="bar-col">'
+      +'<div class="bar-val">'+barData[i]+'</div>'
+      +'<div class="bar-fill" style="height:'+h+'px;'+gold+'"></div>'
+      +'<div class="bar-lbl">'+weekDays[i].substring(0,3)+'</div>'
+      +'</div>';
+  }
+  c.innerHTML=html;
+}
+
+function renderExpiring(){
+  var t=document.getElementById('exp-tbl');if(!t)return;
+  var html='';
+  expiringM.forEach(function(m){
+    html+='<tr><td><div class="flex-cell"><div class="av av-gold" style="width:28px;height:28px;font-size:11px">'+m.name.substring(0,2)+'</div><span>'+m.name+'</span></div></td>'
+      +'<td><span class="badge-pill b-blue">'+m.plan+'</span></td>'
+      +'<td><span class="badge-pill b-pending">'+m.days+' أيام</span></td>'
+      +'<td><button class="tbl-btn edit" title="تجديد"><i class="ti ti-refresh"></i></button></td></tr>';
+  });
+  t.innerHTML=html;
+}
+
+function renderPayments(){
+  var t=document.getElementById('pay-tbl');if(!t)return;
+  var html='';
+  payments.slice(0,5).forEach(function(p){
+    html+='<tr><td><div class="flex-cell"><div class="av av-blue" style="width:28px;height:28px;font-size:11px">'+p.member.substring(0,2)+'</div><span>'+p.member+'</span></div></td>'
+      +'<td style="color:var(--success);font-weight:600">'+p.amount+'</td>'
+      +'<td><span class="badge-pill b-blue">'+p.plan+'</span></td>'
+      +'<td style="color:var(--text-muted)">'+p.date.substring(5)+'</td></tr>';
+  });
+  t.innerHTML=html;
+}
+
+function renderRings(){
+  var r=document.getElementById('rings-row');if(!r)return;
+  var plans=[{l:'شهري',v:89,total:198,c:'#1a9cd8'},{l:'ربع سنوي',v:76,total:198,c:'#d4a017'},{l:'سنوي+',v:33,total:198,c:'#22c55e'}];
+  var html='';
+  plans.forEach(function(p){
+    var pct=Math.round(p.v/p.total*100);
+    var circ=2*Math.PI*30;
+    var dash=circ*pct/100;
+    html+='<div class="ring-item"><svg class="ring-svg" viewBox="0 0 72 72">'
+      +'<circle cx="36" cy="36" r="30" fill="none" stroke="var(--navy3)" stroke-width="7"/>'
+      +'<circle cx="36" cy="36" r="30" fill="none" stroke="'+p.c+'" stroke-width="7" stroke-dasharray="'+dash+' '+circ+'" stroke-dashoffset="'+circ/4+'" stroke-linecap="round"/>'
+      +'<text x="36" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="'+p.c+'">'+pct+'%</text>'
+      +'</svg><div class="ring-val">'+p.v+'</div><div class="ring-label">'+p.l+'</div></div>';
+  });
+  r.innerHTML=html;
+}
+
+// ══════ RENDER MEMBERS ══════
+function renderMembers(filter,statusFilter){
+  filter=filter||''; statusFilter=statusFilter||'';
+  var t=document.getElementById('members-tbl');
+  var cnt=document.getElementById('members-count');
+  var filtered=members.filter(function(m){
+    return (m.name.indexOf(filter)>-1||m.phone.indexOf(filter)>-1)&&(!statusFilter||m.status===statusFilter);
+  });
+  if(cnt)cnt.textContent=filtered.length+' عضو';
+  if(!t)return;
+  var sl={active:'نشط',expired:'منتهي',pending:'معلق'};
+  var sc={active:'b-active',expired:'b-expired',pending:'b-pending'};
+  var html='';
+  filtered.forEach(function(m){
+    var expColor=m.status==='expired'?'color:var(--danger)':'color:var(--text-muted)';
+    html+='<tr><td style="color:var(--text-muted)">'+m.id+'</td>'
+      +'<td><div class="flex-cell"><div class="av av-'+m.avc+'" style="width:32px;height:32px">'+m.av+'</div><span>'+m.name+'</span></div></td>'
+      +'<td>'+m.phone+'</td>'
+      +'<td><span class="badge-pill b-blue">'+m.plan+'</span></td>'
+      +'<td><span class="badge-pill '+sc[m.status]+'">'+sl[m.status]+'</span></td>'
+      +'<td style="'+expColor+'">'+m.exp+'</td>'
+      +'<td style="color:var(--text-muted)">'+m.joined+'</td>'
+      +'<td><div class="tbl-actions">'
+      +'<button class="tbl-btn edit" onclick="openModal(\'addMember\')" title="تعديل"><i class="ti ti-edit"></i></button>'
+      +'<button class="tbl-btn del" onclick="showToast(\'تم حذف العضو\',\'danger\')" title="حذف"><i class="ti ti-trash"></i></button>'
+      +'</div></td></tr>';
+  });
+  t.innerHTML=html;
+}
+function filterMembers(v){renderMembers(v,'')}
+function filterMemberStatus(v){renderMembers('',v)}
+function saveMember(){
+  var name=document.getElementById('m-name').value;
+  if(!name.trim()){showToast('يرجى إدخال اسم العضو','danger');return;}
+  closeModal('addMember');
+  showToast('تم حفظ بيانات العضو بنجاح','success');
+}
+
+// ══════ RENDER ATTENDANCE ══════
+function renderAttendance(){
+  var t=document.getElementById('att-tbl');if(!t)return;
+  var html='';
+  attendToday.forEach(function(a){
+    var sc=a.status==='active'?'b-active':'b-pending';
+    var sl=a.status==='active'?'نشط':'معلق';
+    html+='<tr><td><div class="flex-cell"><div class="av av-blue" style="width:28px;height:28px;font-size:11px">'+a.member.substring(0,2)+'</div><span>'+a.member+'</span></div></td>'
+      +'<td style="color:var(--success);font-family:var(--font-brand)">'+a.time+'</td>'
+      +'<td><span class="badge-pill b-blue">'+a.plan+'</span></td>'
+      +'<td><span class="badge-pill '+sc+'">'+sl+'</span></td></tr>';
+  });
+  t.innerHTML=html;
+}
+
+// ══════ RENDER FINANCE ══════
+function renderFinance(){
+  var t=document.getElementById('finance-tbl');if(!t)return;
+  var html='';
+  payments.forEach(function(p){
+    var sc=p.status==='paid'?'b-active':'b-pending';
+    var sl=p.status==='paid'?'مدفوع':'معلق';
+    html+='<tr><td style="color:var(--text-muted);font-size:11px">'+p.id+'</td>'
+      +'<td><div class="flex-cell"><div class="av av-blue" style="width:28px;height:28px;font-size:11px">'+p.member.substring(0,2)+'</div><span>'+p.member+'</span></div></td>'
+      +'<td style="color:var(--success);font-weight:600">'+p.amount+'</td>'
+      +'<td><span class="badge-pill b-blue">'+p.plan+'</span></td>'
+      +'<td>'+p.method+'</td>'
+      +'<td style="color:var(--text-muted)">'+p.date+'</td>'
+      +'<td><span class="badge-pill '+sc+'">'+sl+'</span></td>'
+      +'<td><button class="tbl-btn view" title="إيصال"><i class="ti ti-receipt"></i></button></td></tr>';
+  });
+  t.innerHTML=html;
+}
+
+// ══════ RENDER SCHEDULE ══════
+function renderSchedule(){
+  var g=document.getElementById('schedule-grid');if(!g)return;
+  var html='';
+  weekDays.forEach(function(d){
+    var classes=scheduleData[d]||[];
+    var inner='';
+    classes.forEach(function(cls){
+      var bg=cls.color+'22';
+      inner+='<div class="class-item" style="--ci-color:'+cls.color+';background:'+bg+'">'
+        +'<div class="ci-name">'+cls.name+'</div>'
+        +'<div class="ci-time"><i class="ti ti-clock" style="font-size:10px"></i> '+cls.time+'</div>'
+        +'<div class="ci-coach"><i class="ti ti-user" style="font-size:10px"></i> '+cls.coach+'</div>'
+        +'</div>';
+    });
+    html+='<div class="day-col"><div class="day-col-hdr">'+d+'</div>'+inner+'</div>';
+  });
+  g.innerHTML=html;
+}
+
+// ══════ RENDER WORKOUT WEEK VIEW ══════
+function renderWorkoutWeek(){
+  var g=document.getElementById('workout-week-grid');if(!g)return;
+  var html='';
+  weekDays.forEach(function(d,i){
+    var sessions=workoutPlans.filter(function(w){return w.day===d});
+    var sessHtml='';
+    if(sessions.length===0){
+      sessHtml='<div style="text-align:center;padding:12px;font-size:11px;color:var(--text-muted)">راحة 🧘</div>';
+    }else{
+      sessions.forEach(function(s){
+        var col=memberColors[s.member]||'var(--accent)';
+        sessHtml+='<div class="workout-session" style="--ws-color:'+col+'">'
+          +'<div class="ws-member">'+s.member.split(' ')[0]+'</div>'
+          +'<div class="ws-muscles">'+s.muscles+'</div>'
+          +'<div class="ws-exercises" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.exercises.split(' / ')[0]+' ...</div>'
+          +'<div class="ws-coach"><i class="ti ti-user" style="font-size:9px"></i> '+s.coach.split(' ')[0]+'</div>'
+          +'</div>';
+      });
+    }
+    html+='<div class="workout-day-col">'
+      +'<div class="workout-day-hdr">'
+      +'<span class="date-num">'+weekDates[i]+'</span>'
+      +'<span>'+d+'</span>'
+      +'</div>'
+      +sessHtml
+      +'</div>';
+  });
+  g.innerHTML=html;
+}
+
+// ══════ RENDER WORKOUT TABLE ══════
+function populateWorkoutFilters(){
+  var mf=document.getElementById('workout-member-filter');
+  var df=document.getElementById('workout-day-filter');
+  if(!mf||!df)return;
+  var members_set=[];
+  workoutPlans.forEach(function(w){if(members_set.indexOf(w.member)<0)members_set.push(w.member)});
+  mf.innerHTML='<option value="">كل الأعضاء</option>';
+  members_set.forEach(function(m){mf.innerHTML+='<option value="'+m+'">'+m+'</option>'});
+  df.innerHTML='<option value="">كل الأيام</option>';
+  weekDays.forEach(function(d){df.innerHTML+='<option value="'+d+'">'+d+'</option>'});
+}
+
+function filterWorkouts(){
+  var mf=document.getElementById('workout-member-filter');
+  var df=document.getElementById('workout-day-filter');
+  var mVal=mf?mf.value:'';
+  var dVal=df?df.value:'';
+  renderWorkoutTable(mVal,dVal);
+}
+
+function renderWorkoutTable(mFilter,dFilter){
+  mFilter=mFilter||''; dFilter=dFilter||'';
+  var t=document.getElementById('workout-tbl');if(!t)return;
+  var filtered=workoutPlans.filter(function(w){
+    return(!mFilter||w.member===mFilter)&&(!dFilter||w.day===dFilter);
+  });
+  var html='';
+  if(filtered.length===0){
+    html='<tr><td colspan="8"><div class="empty-state"><i class="ti ti-barbell"></i><p>لا توجد برامج تمرين لهذا الاختيار</p></div></td></tr>';
+  }else{
+    filtered.forEach(function(w){
+      var col=memberColors[w.member]||'var(--accent)';
+      html+='<tr>'
+        +'<td><div class="flex-cell"><div class="av" style="background:'+col+'22;color:'+col+';width:32px;height:32px">'+w.member.substring(0,2)+'</div><span>'+w.member+'</span></div></td>'
+        +'<td><span class="badge-pill b-blue">'+w.day+'</span></td>'
+        +'<td><span style="color:var(--gold2);font-weight:600">'+w.muscles+'</span></td>'
+        +'<td style="font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+w.exercises+'">'+w.exercises+'</td>'
+        +'<td style="text-align:center"><span class="badge-pill b-purple">'+w.sets+' × '+(w.reps||'—')+'</span></td>'
+        +'<td>'+w.coach+'</td>'
+        +'<td style="color:var(--text-muted);font-size:12px">'+(w.notes||'—')+'</td>'
+        +'<td><div class="tbl-actions">'
+        +'<button class="tbl-btn edit" onclick="openModal(\'addWorkout\')" title="تعديل"><i class="ti ti-edit"></i></button>'
+        +'<button class="tbl-btn del" onclick="showToast(\'تم حذف البرنامج\',\'danger\')" title="حذف"><i class="ti ti-trash"></i></button>'
+        +'</div></td></tr>';
+    });
+  }
+  t.innerHTML=html;
+}
+
+function saveWorkout(){
+  var member=document.getElementById('w-member').value;
+  var day=document.getElementById('w-day').value;
+  var muscles=document.getElementById('w-muscles').value;
+  var exercises=document.getElementById('w-exercises').value;
+  var sets=document.getElementById('w-sets').value;
+  var reps=document.getElementById('w-reps').value;
+  var rest=document.getElementById('w-rest').value;
+  var coach=document.getElementById('w-coach').value;
+  var notes=document.getElementById('w-notes').value;
+  if(!muscles.trim()){showToast('يرجى إدخال العضلات المستهدفة','danger');return;}
+  workoutPlans.push({member,day,muscles,exercises,sets,reps,rest,coach,notes});
+  closeModal('addWorkout');
+  renderWorkoutWeek();
+  renderWorkoutTable();
+  showToast('تم حفظ برنامج التمرين بنجاح','success');
+  // clear
+  ['w-muscles','w-exercises','w-sets','w-reps','w-rest','w-notes'].forEach(function(id){document.getElementById(id).value=''});
+}
+
+// ══════ RENDER STAFF ══════
+function renderStaff(){
+  var g=document.getElementById('staff-cards');if(!g)return;
+  var html='';
+  staffData.forEach(function(s){
+    html+='<div class="panel" style="margin:0"><div style="padding:18px">'
+      +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">'
+      +'<div class="av av-'+s.avc+'" style="width:48px;height:48px;font-size:16px;flex-shrink:0">'+s.av+'</div>'
+      +'<div><div style="font-size:14px;font-weight:600">'+s.name+'</div>'
+      +'<div style="font-size:12px;color:var(--text-muted);margin-top:2px">'+s.role+'</div></div></div>'
+      +'<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px"><i class="ti ti-barbell" style="margin-left:4px"></i>'+s.spec+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between">'
+      +'<span class="badge-pill b-blue">'+s.members+' عضو</span>'
+      +'<div class="tbl-actions">'
+      +'<button class="tbl-btn edit" onclick="openModal(\'addStaff\')"><i class="ti ti-edit"></i></button>'
+      +'<button class="tbl-btn del" onclick="showToast(\'تم حذف الموظف\',\'danger\')"><i class="ti ti-trash"></i></button>'
+      +'</div></div></div></div>';
+  });
+  g.innerHTML=html;
+}
+
+// ══════ SHOP ══════
+var currentShopCat='';
+function renderShop(cat){
+  cat=cat||currentShopCat||'';
+  var g=document.getElementById('shop-grid');if(!g)return;
+  var filtered=shopItems.filter(function(p){return !cat||p.cat===cat});
+  document.getElementById('products-count').textContent=shopItems.length;
+  if(filtered.length===0){
+    g.innerHTML='<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-package"></i><p>لا توجد منتجات في هذه الفئة</p></div>';
+    return;
+  }
+  var html='';
+  filtered.forEach(function(p){
+    var stockColor=p.stock<=3?'var(--danger)':p.stock<=7?'var(--warning)':'var(--success)';
+    var inCart=cart[p.id]||0;
+    html+='<div class="product-card">'
+      +'<div class="product-img">'+p.emoji
+      +(p.badge?'<span class="product-badge" style="background:'+p.badgeColor+';color:'+p.badgeText+'">'+p.badge+'</span>':'')
+      +'</div>'
+      +'<div class="product-info">'
+      +'<div class="product-name">'+p.name+'</div>'
+      +'<div class="product-cat"><span class="badge-pill b-blue" style="font-size:10px">'+p.cat+'</span></div>'
+      +'<div class="product-footer">'
+      +'<span class="product-price">$'+p.price+'</span>'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'
+      +'<span class="product-stock" style="color:'+stockColor+'"><i class="ti ti-package" style="font-size:11px"></i> '+p.stock+' قطعة</span>'
+      +(inCart>0
+        ?'<div style="display:flex;align-items:center;gap:6px"><button class="qty-btn" onclick="changeCart('+p.id+',-1)">−</button><span style="font-size:12px;font-weight:600;color:var(--gold2)">'+inCart+'</span><button class="qty-btn" onclick="changeCart('+p.id+',1)">+</button></div>'
+        :'<button class="btn btn-primary" style="padding:4px 10px;font-size:12px" onclick="addToCart('+p.id+')"><i class="ti ti-shopping-cart"></i> أضف</button>')
+      +'</div></div></div></div>';
+  });
+  g.innerHTML=html;
+  updateCartUI();
+}
+
+function filterShop(btn,cat){
+  currentShopCat=cat;
+  document.querySelectorAll('.shop-cat').forEach(function(b){b.classList.remove('btn-primary','active-cat');b.classList.add('btn-outline')});
+  btn.classList.remove('btn-outline');btn.classList.add('btn-primary','active-cat');
+  renderShop(cat);
+}
+
+function addToCart(id){
+  cart[id]=(cart[id]||0)+1;
+  updateCartUI();
+  renderShop();
+  showToast('تمت الإضافة إلى السلة','success');
+}
+
+function changeCart(id,delta){
+  cart[id]=(cart[id]||0)+delta;
+  if(cart[id]<=0)delete cart[id];
+  updateCartUI();
+  renderShop();
+  renderCartSidebar();
+}
+
+function updateCartUI(){
+  var total=Object.keys(cart).reduce(function(s,k){return s+(cart[k]||0)},0);
+  var countEl=document.getElementById('cart-hdr-count');
+  var btnEl=document.getElementById('cart-btn-count');
+  if(total>0){
+    if(countEl){countEl.style.display='flex';countEl.textContent=total}
+    if(btnEl){btnEl.style.display='inline';btnEl.textContent=total}
+  }else{
+    if(countEl)countEl.style.display='none';
+    if(btnEl)btnEl.style.display='none';
+  }
+}
+
+function renderCartSidebar(){
+  var b=document.getElementById('cart-body');
+  var keys=Object.keys(cart);
+  if(keys.length===0){
+    b.innerHTML='<div class="empty-cart"><i class="ti ti-shopping-cart"></i><p>السلة فارغة</p></div>';
+    document.getElementById('cart-total-val').textContent='$0';
+    return;
+  }
+  var html=''; var grandTotal=0;
+  keys.forEach(function(k){
+    var item=shopItems.find(function(p){return p.id==k});
+    if(!item)return;
+    var subtotal=item.price*cart[k];
+    grandTotal+=subtotal;
+    html+='<div class="cart-item">'
+      +'<div class="cart-item-emoji">'+item.emoji+'</div>'
+      +'<div class="cart-item-info">'
+      +'<div class="cart-item-name">'+item.name+'</div>'
+      +'<div class="cart-item-price">$'+subtotal+'</div>'
+      +'</div>'
+      +'<div class="cart-qty">'
+      +'<button class="qty-btn" onclick="changeCart('+k+',-1)">−</button>'
+      +'<span style="font-size:13px;font-weight:600;min-width:20px;text-align:center">'+cart[k]+'</span>'
+      +'<button class="qty-btn" onclick="changeCart('+k+',1)">+</button>'
+      +'</div></div>';
+  });
+  b.innerHTML=html;
+  document.getElementById('cart-total-val').textContent='$'+grandTotal;
+}
+
+function toggleCart(forceOpen){
+  var s=document.getElementById('cart-sidebar');
+  if(forceOpen===true){s.classList.add('open');}else{s.classList.toggle('open');}
+  renderCartSidebar();
+}
+
+function checkout(){
+  cart={};
+  updateCartUI();
+  renderCartSidebar();
+  renderShop();
+  document.getElementById('cart-sidebar').classList.remove('open');
+  showToast('تم إتمام الطلب بنجاح! 🎉','success');
+}
+
+// ══════ SPLASH ══════
+function runSplash(){
+  var prog=document.getElementById('splash-prog');
+  var txt=document.getElementById('splash-txt');
+  var msgs=['جارٍ التحميل...','جارٍ الاتصال...','تجهيز الواجهة...','جاهز!'];
+  var w=0;
+  var iv=setInterval(function(){
+    w+=2; prog.style.width=w+'%';
+    if(w===30)txt.textContent=msgs[1];
+    if(w===60)txt.textContent=msgs[2];
+    if(w===90)txt.textContent=msgs[3];
+    if(w>=100){
+      clearInterval(iv);
+      setTimeout(function(){
+        document.getElementById('splash').style.display='none';
+        document.getElementById('app').style.display='block';
+        initAll();
+      },300);
+    }
+  },18);
+}
+
+function initAll(){
+  renderBarChart();
+  renderExpiring();
+  renderPayments();
+  renderRings();
+  renderMembers();
+  renderAttendance();
+  renderFinance();
+  renderSchedule();
+  renderWorkoutWeek();
+  renderWorkoutTable();
+  populateWorkoutFilters();
+  renderStaff();
+  renderShop();
+  if(window.innerWidth<=768)document.getElementById('mob-toggle').style.display='flex';
+}
+function doLogin(){
+  var u=document.getElementById('login-user').value;
+  var p=document.getElementById('login-pass').value;
+  if(u==='admin' && p==='1234'){
+    document.getElementById('login-screen').style.display='none';
+  } else {
+    document.getElementById('login-err').style.display='block';
+  }
+}
+runSplash();
+</script>
+<div id="login-screen" style="position:fixed;inset:0;background:#0d1b2a;display:flex;align-items:center;justify-content:center;z-index:9999">
+  <div style="background:#112236;border:1px solid #1e3a56;border-radius:12px;padding:36px;width:360px;text-align:center">
+    <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:#1a9cd8;margin-bottom:4px">POWER<span style="color:#f0b429">ZONE</span></div>
+    <div style="font-size:12px;color:#5a7a96;margin-bottom:28px">نظام إدارة النادي الرياضي</div>
+    <input 
+    id="login-user" 
+    class="form-input" 
+    value="admin"
+    readonly
+    style="margin-bottom:10px;text-align:right"
+/>
+
+<input 
+    id="login-pass" 
+    class="form-input" 
+    type="password" 
+    value="1234"
+    readonly
+    style="margin-bottom:18px;text-align:right"
+/>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()"><i class="ti ti-login"></i> دخول</button>
+    <div id="login-err" style="color:#ef4444;font-size:12px;margin-top:10px;display:none">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+  </div>
+</div>
+</body>
+</html>
